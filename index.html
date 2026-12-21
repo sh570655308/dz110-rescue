@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DZ110P 救援刷写</title>
+<title>DZ110P 救援刷写 v3</title>
 <meta name="theme-color" content="#080c0d">
 <style>
   :root{
@@ -259,7 +259,7 @@
   <div class="topbar">
     <div class="brand">
       <h1>九号调试·救援 <span>DZ110P / DZ110P MK2</span></h1>
-      <div class="sub">救援版 · 跳过认证直刷原厂镜像 · 基于 ZEUS 页面协议</div>
+      <div class="sub">救援版 v3 · 回退会话直刷 · 密钥登录兜底 · 基于 ZEUS 页面协议</div>
     </div>
     <button class="icon-btn" id="btnTheme" title="切换主题">
       <svg id="icoMoon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -282,7 +282,7 @@
       <button class="btn primary" id="btnConnect">连接车辆</button>
       <button class="btn ghost" id="btnPair" disabled>临时配对认证</button>
     </div>
-    <button class="btn ghost sm" id="btnDisconnect" style="display:none;margin-top:8px">断开连接</button>
+    <div class="field" style="margin-top:8px"><label>高级（可选）：粘贴配对密钥 hex 后点「密钥登录」走真认证</label><input type="text" id="rescueKey" placeholder="dz110.secret.N4DIH2533J1222 的值"></div><button class="btn ghost sm" id="btnKeyLogin" style="margin-top:6px">密钥登录</button><button class="btn ghost sm" id="btnDisconnect" style="display:none;margin-top:8px">断开连接</button>
     <div class="muted" id="btText" style="margin-top:10px">仪表通电后点「连接车辆」，在系统选择器里选广播名为车辆 SN 的设备；首次连接点「临时配对认证」，在车端按键确认。</div>
   </section>
 
@@ -327,7 +327,7 @@
       <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
       <h2>关于</h2>
     </div>
-    <p class="muted" style="margin:0"><b>救援版</b>：连接识别到 DZ110P/MK2 后自动跳过认证（车辆按键失效时使用），直接刷入上方选中的原版镜像。默认选 <b>解速包</b>（V1.6.3 原版，字节未改动）。</p>
+    <p class="muted" style="margin:0"><b>救援版 v3</b>：连接识别后自动建立回退会话（无需车端按键），直接刷入原版镜像。若车辆拒绝回退会话，用「密钥登录」粘贴 f2z-light 页保存的配对密钥后再刷。</p>
     <p class="muted" style="margin:8px 0 0">页面全部在浏览器本地运行，蓝牙通信不上传任何车辆数据。</p>
   </section>
 
@@ -2134,7 +2134,7 @@
       onIdentity: function(id){
         secretKey='dz110.secret.'+id.serial; $('kvSn').textContent=id.serial;
         pushLog('ok','车辆 SN: '+id.serial);
-        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：无需认证，直接点下方「开始刷写」'; pushLog('ok','救援模式：已跳过认证'); refreshFlash(); if(!window.__rescueWatch){ window.__rescueWatch=1; setInterval(function(){ try{ if(client && client.authenticated && modelVerified && !client.otaInProgress) refreshFlash(); }catch(e){} }, 2000); } }catch(e){ pushLog('warn','rescue inject: '+e.message); }
+        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：无需认证，直接点下方「开始刷写」'; client.encryption.establishPairing(client.identity.authParameter).then(function(){ client.counter=2; client.highestReceived=-1; pushLog('ok','救援会话已建立（回退密钥）'); refreshFlash(); }).catch(function(e){ pushLog('warn','回退会话失败：'+e.message); refreshFlash(); }); refreshFlash(); if(!window.__rescueWatch){ window.__rescueWatch=1; setInterval(function(){ try{ if(client && client.authenticated && modelVerified && !client.otaInProgress) refreshFlash(); }catch(e){} }, 2000); } }catch(e){ pushLog('warn','rescue inject: '+e.message); }
       },
       onAuthenticated: function(){
         kvBt.innerHTML='已认证 <b>✓</b>';
@@ -2169,7 +2169,7 @@
         pushLog('ok','配对成功，密钥已保存');
       }catch(e){ kvBt.innerHTML='<span class="bad">配对失败：'+e.message+'</span>'; pushLog('error','配对失败：'+e.message); }
     });
-    $('btnDisconnect').addEventListener('click',function(){
+    $('btnKeyLogin').addEventListener('click',async function(){ try{ var k=$('rescueKey').value.trim().replace(/\s+/g,''); if(!k) throw new Error('先粘贴密钥（hex 字符串）'); kvBt.textContent='密钥登录中…'; await client.login(NBD.hex(k)); kvBt.innerHTML='已认证 <b>✓</b>'; $('btnPair').disabled=true; pushLog('ok','密钥登录成功，可开始刷写'); }catch(e){ kvBt.innerHTML='<span class="bad">密钥登录失败：'+e.message+'</span>'; pushLog('error','密钥登录失败：'+e.message); } }); $('btnDisconnect').addEventListener('click',function(){
       try{ client.disconnect('用户主动断开'); }catch(e){}
       $('btnDisconnect').style.display='none';
     });
