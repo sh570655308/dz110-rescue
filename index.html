@@ -259,7 +259,7 @@
   <div class="topbar">
     <div class="brand">
       <h1>九号调试·救援 <span>DZ110P / DZ110P MK2</span></h1>
-      <div class="sub">救援版 v3 · 回退会话直刷 · 密钥登录兜底 · 基于 ZEUS 页面协议</div>
+      <div class="sub">救援版 v4 · IAP 走初始掩码 · 基于 ZEUS 页面协议</div>
     </div>
     <button class="icon-btn" id="btnTheme" title="切换主题">
       <svg id="icoMoon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -1755,7 +1755,7 @@
     async sendBoardIapAndWait(boardId, command, index, data, timeoutMs, stage, minimumAckIndex) {
       const plain = this.buildBoardPlainFrame(boardId, command, index, data);
       try {
-        return await this.requestSession(
+        return await this.requestInitial(
           plain,
           (f) => f.length >= 7 && f[3] === boardId && f[4] === PROTOCOL2_BT_ID && f[5] >= CMD_IAP_BEGIN && f[5] <= 11 && _NinebotBleClient.isMatchingIapAck(f, minimumAckIndex),
           timeoutMs,
@@ -1767,7 +1767,7 @@
       }
     }
     async sendBoardIapNoWait(boardId, command, index, data) {
-      await this.sendEncryptedNoWait(this.buildBoardPlainFrame(boardId, command, index, data), true);
+      await this.writeWire(this.encryption.encryptInitial(this.buildBoardPlainFrame(boardId, command, index, data)), true);
     }
     static requireIapSuccess(response, stage) {
       if (!response || response.length < 7) throw new Error(`${stage} \u5E94\u7B54\u8FC7\u77ED`);
