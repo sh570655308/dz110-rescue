@@ -2134,7 +2134,7 @@
       onIdentity: function(id){
         secretKey='dz110.secret.'+id.serial; $('kvSn').textContent=id.serial;
         pushLog('ok','车辆 SN: '+id.serial);
-        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：无需认证，直接点下方「开始刷写」'; pushLog('ok','救援模式：已跳过认证'); }catch(e){ pushLog('warn','rescue inject: '+e.message); }
+        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：无需认证，直接点下方「开始刷写」'; pushLog('ok','救援模式：已跳过认证'); refreshFlash(); if(!window.__rescueWatch){ window.__rescueWatch=1; setInterval(function(){ try{ if(client && client.authenticated && modelVerified && !client.otaInProgress) refreshFlash(); }catch(e){} }, 2000); } }catch(e){ pushLog('warn','rescue inject: '+e.message); }
       },
       onAuthenticated: function(){
         kvBt.innerHTML='已认证 <b>✓</b>';
