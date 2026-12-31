@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DZ110P 救援刷写 v5</title>
+<title>DZ110P 固件刷写 v6</title>
 <meta name="theme-color" content="#080c0d">
 <style>
   :root{
@@ -258,8 +258,8 @@
 <div class="app">
   <div class="topbar">
     <div class="brand">
-      <h1>九号调试·救援 <span>DZ110P / DZ110P MK2</span></h1>
-      <div class="sub">救援版 v5 · 配对密钥可复用 · IAP 走认证会话 · 基于 ZEUS 页面协议</div>
+      <h1>九号调试·刷写 <span>DZ110P / DZ110P MK2</span></h1>
+      <div class="sub">刷写版 v6 · 默认解速包 · 密钥自动保存复用 · 基于 ZEUS 页面协议</div>
     </div>
     <button class="icon-btn" id="btnTheme" title="切换主题">
       <svg id="icoMoon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -327,7 +327,7 @@
       <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
       <h2>关于</h2>
     </div>
-    <p class="muted" style="margin:0"><b>救援版 v5</b>：断电重启后连车 → 点「临时配对认证」按一次车端确认键 → 立即「开始刷写」原版镜像。配对密钥自动保存（刷新不丢、断线重连自动登录、输入框可复制备份），后续重连无需再按键。</p>
+    <p class="muted" style="margin:0"><b>刷写版 v6</b>（新 VCU 重刷用）：连车 → 点「临时配对认证」按一次车端确认键 → 核对上方固件为 <b>解速包 Dz110P_Mk2_V1.6.3_speed.bin（157616 字节）</b> → 点「开始刷写」。刷写中手机贴近车辆、别锁屏/切走；写完车辆自动重启。配对密钥自动保存（刷新不丢、断线重连自动登录、输入框可复制备份）。</p>
     <p class="muted" style="margin:8px 0 0">页面全部在浏览器本地运行，蓝牙通信不上传任何车辆数据。</p>
   </section>
 
@@ -2028,7 +2028,7 @@
   try{
     var _resetKeys=Object.keys(localStorage);
     for (var _ri=0;_ri<_resetKeys.length;_ri++){
-      if (false) localStorage.removeItem(_resetKeys[_ri]); /* rescue v5: keep saved key */
+      if (false) localStorage.removeItem(_resetKeys[_ri]); /* v6: keep saved key */
     }
   }catch(e){}
 
@@ -2134,7 +2134,7 @@
       onIdentity: function(id){
         secretKey='dz110.secret.'+id.serial; $('kvSn').textContent=id.serial;
         pushLog('ok','车辆 SN: '+id.serial);
-        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; client.encryption.establishPairing(client.identity.authParameter).then(function(){ client.counter=2; client.highestReceived=-1; pushLog('ok','回退会话已建立（无按键路径，成功率较低）'); refreshFlash(); }).catch(function(e){ pushLog('warn','回退会话失败：'+e.message); refreshFlash(); }); refreshFlash(); if(!window.__rescueWatch){ window.__rescueWatch=1; setInterval(function(){ try{ if(client && client.authenticated && modelVerified && !client.otaInProgress) refreshFlash(); }catch(e){} }, 2000); } }catch(e){ pushLog('warn','rescue inject: '+e.message); }
+        identify(id.serial); try{ client.authenticated=true; client.startKeepalive(); kvBt.innerHTML='已连接 · 先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; client.encryption.establishPairing(client.identity.authParameter).then(function(){ client.counter=2; client.highestReceived=-1; pushLog('ok','回退会话已建立（无按键路径，成功率较低）'); refreshFlash(); }).catch(function(e){ pushLog('warn','回退会话失败：'+e.message); refreshFlash(); }); refreshFlash(); if(!window.__rescueWatch){ window.__rescueWatch=1; setInterval(function(){ try{ if(client && client.authenticated && modelVerified && !client.otaInProgress) refreshFlash(); }catch(e){} }, 2000); } }catch(e){ pushLog('warn','flash inject: '+e.message); }
       },
       onAuthenticated: function(){
         kvBt.innerHTML='已认证 <b>✓</b>';
@@ -2156,8 +2156,8 @@
         $('btnDisconnect').style.display='';
         var saved=secretKey && localStorage.getItem(secretKey);
         if (id.savedKey && saved){ try{ pushLog('','用本机保存的密钥登录…'); await client.login(NBD.hex(saved)); $('btnPair').disabled=true; }catch(e){ pushLog('warn','自动登录失败（'+e.message+'），请手动配对'); $('btnPair').disabled=false; kvBt.innerHTML='已连接 · 自动登录失败，请手动点「临时配对认证」<b>（车端按键确认）</b>'; } }
-        else if (id.savedKey){ kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; $('btnPair').disabled=false; }
-        else { kvBt.innerHTML='已连接 · <b class="ok">救援模式</b>：先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; $('btnPair').disabled=false; }
+        else if (id.savedKey){ kvBt.innerHTML='已连接 · 先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; $('btnPair').disabled=false; }
+        else { kvBt.innerHTML='已连接 · 先点「临时配对认证」按一次车端确认键，密钥会自动保存复用'; $('btnPair').disabled=false; }
       }catch(e){ kvBt.innerHTML='<span class="bad">连接失败：'+e.message+'</span>'; pushLog('error','连接失败：'+e.message); }
     });
     $('btnPair').addEventListener('click',async function(){
